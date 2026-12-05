@@ -1,0 +1,43 @@
+name: Deploy to Cloudflare Pages
+
+# Publishes public/ to manishsharma.online whenever it changes on main.
+# Can also be started by hand from the Actions tab ("Run workflow").
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+# Never run two production deploys at once; queue them instead.
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://manishsharma.online
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Deploy public/ to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.171.0"
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: >-
+            pages deploy public
+            --project-name=manish-sharma-portfolio
+            --branch=main
+            --commit-hash=${{ github.sha }}
