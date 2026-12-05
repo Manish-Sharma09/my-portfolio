@@ -17,8 +17,12 @@ Then open http://localhost:8080.
 Deploy the `public/` folder as static files, for example to Cloudflare:
 
 ```sh
-npx wrangler pages deploy public
+npx wrangler pages deploy public --project-name manish-sharma-portfolio --branch main
 ```
+
+Run it from the repository root so `functions/_middleware.js` is included: it sends
+every other address (the `*.pages.dev` address, preview links, `www.`) to
+https://manishsharma.online with a permanent redirect.
 
 ## Pages
 
