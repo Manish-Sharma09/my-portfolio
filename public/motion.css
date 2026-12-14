@@ -1,0 +1,892 @@
+/* Extra motion layer, loaded after the main stylesheet.
+   Pairs with /motion.js. Everything here is additive: it uses the
+   `translate` / `scale` / `rotate` properties or untouched elements, so it
+   never fights the reveal and hover transforms in the main stylesheet. */
+
+/* ---------- Page-to-page transition (home <-> /projects) ---------- */
+@view-transition {
+  navigation: auto;
+}
+@keyframes fx-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes fx-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+html:not(.fx-theme)::view-transition-old(root) {
+  animation: fx-page-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+html:not(.fx-theme)::view-transition-new(root) {
+  animation: fx-page-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+/* ---------- Theme switch: circular reveal from the toggle ---------- */
+html.fx-theme::view-transition-old(root),
+html.fx-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.fx-theme::view-transition-new(root) {
+  z-index: 1;
+}
+/* Colours must land instantly, or the snapshot catches them mid-fade. */
+html.fx-theme *,
+html.fx-theme *::before,
+html.fx-theme *::after {
+  transition: none !important;
+}
+
+/* ---------- Hero ---------- */
+/* Layers moved by /motion.js (pointer depth + scroll drift). */
+[data-depth],
+[data-drift] {
+  will-change: transform;
+}
+/* The portrait shifts inside its arch, so it needs a little bleed. */
+img[data-depth] {
+  scale: 1.05;
+}
+
+@keyframes fx-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+.fx-float {
+  animation: fx-float 5.5s ease-in-out infinite;
+}
+.fx-float + .fx-float {
+  animation-duration: 6.5s;
+  animation-delay: -2.6s;
+}
+
+@keyframes fx-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.fx-seal > svg {
+  animation: fx-spin 24s linear infinite;
+}
+.fx-seal:hover > svg {
+  animation-duration: 8s;
+}
+
+@keyframes fx-wave {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  45%,
+  75% {
+    rotate: 18deg;
+  }
+  30%,
+  60% {
+    rotate: -10deg;
+  }
+}
+/* Same motion under a second name, so hovering can replay it. */
+@keyframes fx-wave-again {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  45%,
+  75% {
+    rotate: 18deg;
+  }
+  30%,
+  60% {
+    rotate: -10deg;
+  }
+}
+.fx-wave {
+  transform-origin: 70% 80%;
+  animation: fx-wave 1.6s ease-in-out 1.5s 1 both;
+}
+p:hover > .fx-wave {
+  animation: fx-wave-again 1.6s ease-in-out 1 both;
+}
+
+/* ---------- Tech ticker: leans with scroll speed ---------- */
+.marquee {
+  transform: skewX(var(--fx-skew, 0deg));
+}
+
+/* ---------- Lists inside revealed cards arrive row by row ---------- */
+[data-js='on'] #skills [data-reveal] li,
+[data-js='on'] #experience [data-reveal] .lg\:col-span-8 li {
+  opacity: 0;
+  translate: 0 0.6rem;
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    translate 0.8s var(--ease-out-expo);
+  transition-delay: calc(var(--reveal-d, 0s) + 220ms + var(--fx-i, 0) * 70ms);
+}
+[data-js='on'] #skills [data-reveal].is-in li,
+[data-js='on'] #experience [data-reveal].is-in .lg\:col-span-8 li {
+  opacity: 1;
+  translate: 0 0;
+}
+[data-reveal] li:nth-child(2) {
+  --fx-i: 1;
+}
+[data-reveal] li:nth-child(3) {
+  --fx-i: 2;
+}
+[data-reveal] li:nth-child(4) {
+  --fx-i: 3;
+}
+[data-reveal] li:nth-child(5) {
+  --fx-i: 4;
+}
+[data-reveal] li:nth-child(n + 6) {
+  --fx-i: 5;
+}
+
+/* ---------- Experience timeline: the rail fills as you read ---------- */
+.fx-rail-fill {
+  position: absolute;
+  left: 6.5px;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 2px;
+  border-radius: 2px;
+  display: none;
+  pointer-events: none;
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(var(--fx-progress, 0));
+}
+@media (min-width: 48rem) {
+  .fx-rail-fill {
+    display: block;
+  }
+}
+/* The dot of each role lights up once the rail reaches it. */
+#experience li[data-reveal] > span:first-of-type {
+  transition:
+    border-color 0.5s var(--ease-out-expo),
+    scale 0.6s var(--ease-spring);
+}
+#experience li.fx-passed > span:first-of-type {
+  border-color: var(--accent);
+  scale: 1.2;
+}
+#experience li.fx-passed > span:first-of-type > span:first-child {
+  background-color: var(--accent);
+}
+
+/* ---------- Featured project previews tilt toward the pointer ---------- */
+.fx-tilt {
+  transform: perspective(1100px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg));
+  transition: transform 0.7s var(--ease-out-expo);
+  will-change: transform;
+}
+.fx-tilt.is-tilting {
+  transition-duration: 0.18s;
+  transition-timing-function: linear;
+}
+
+/* ---------- Cursor: says "Open" over a project ---------- */
+#cursor-ring::after {
+  content: 'Open';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+body.fx-cursor-open #cursor-ring {
+  width: 76px;
+  height: 76px;
+  border-color: transparent;
+  background: var(--accent);
+}
+body.fx-cursor-open #cursor-ring::after {
+  opacity: 1;
+}
+
+/* ---------- Reduced motion: everything above stands still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  .fx-float,
+  .fx-wave,
+  .fx-seal > svg {
+    animation: none !important;
+  }
+  .marquee,
+  .fx-tilt,
+  [data-depth],
+  [data-drift] {
+    transform: none !important;
+  }
+  [data-js='on'] #skills [data-reveal] li,
+  [data-js='on'] #experience [data-reveal] .lg\:col-span-8 li {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .fx-rail-fill {
+    transform: none;
+  }
+}
+
+/* =====================================================================
+   Preloader. Shown once per browser session; the markup and its small
+   inline script sit at the top of <body>.
+   ===================================================================== */
+#preloader {
+  display: none;
+}
+[data-preload='on'] #preloader,
+#preloader[data-state='out'] {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: #120d06;
+  color: #f3f5f7;
+  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
+}
+/* Rounded trailing edge as the curtain lifts. */
+#preloader::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14vh;
+  margin-top: -1px;
+  background: #120d06;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
+}
+#preloader[data-state='out'] {
+  transform: translateY(calc(-100% - 14vh));
+  pointer-events: none;
+}
+#preloader[data-state='out']::after {
+  transform: scaleY(1);
+}
+[data-preload='on'] body {
+  overflow: hidden;
+}
+
+.pre-top,
+.pre-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.pre-top span:last-child,
+.pre-status {
+  opacity: 0.55;
+}
+
+/* Three words take turns; the last one stays. */
+.pre-words {
+  position: relative;
+  height: 1em;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: clamp(3rem, 13vw, 11rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+.pre-words span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(110%);
+  animation: pre-word 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pre-words span:nth-child(1) {
+  animation-name: pre-word-pass;
+  animation-duration: 0.7s;
+}
+.pre-words span:nth-child(2) {
+  animation-name: pre-word-pass;
+  animation-duration: 0.7s;
+  animation-delay: 0.42s;
+}
+.pre-words span:nth-child(3) {
+  animation-delay: 0.84s;
+  color: #ffbe59;
+}
+@keyframes pre-word {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes pre-word-pass {
+  0% {
+    transform: translateY(110%);
+  }
+  45%,
+  60% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-110%);
+  }
+}
+
+.pre-count {
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.pre-count::after {
+  content: '%';
+  margin-left: 0.08em;
+  font-size: 0.4em;
+  opacity: 0.55;
+}
+.pre-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ffffff24;
+}
+.pre-bar i {
+  display: block;
+  height: 100%;
+  background: #ffbe59;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* The hero waits behind the curtain, then plays its entrance. */
+[data-preload='on'] #top [data-reveal] {
+  opacity: 0 !important;
+  filter: blur(var(--reveal-blur, 6px)) !important;
+  transform: translate3d(0, var(--reveal-y, 1.75rem), 0) !important;
+}
+[data-preload='on'] #top .split-word {
+  opacity: 0 !important;
+  transform: translateY(108%) rotate(3deg) !important;
+}
+
+/* =====================================================================
+   Play section. Pairs with /play.js.
+   ===================================================================== */
+.play-shell {
+  overflow: hidden;
+}
+.play-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.play-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.play-tab {
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.84375rem;
+  color: var(--ink-muted);
+  transition:
+    color 0.4s var(--ease-out-expo),
+    background-color 0.4s var(--ease-out-expo),
+    border-color 0.4s var(--ease-out-expo);
+}
+.play-tab:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.play-tab[data-active='true'] {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--canvas);
+}
+.play-tab:focus-visible,
+.play-start:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.play-hud {
+  display: flex;
+  gap: 1.75rem;
+}
+.play-hud dt {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.play-hud dd {
+  margin-top: 0.15rem;
+  min-width: 3ch;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.play-stage {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 34rem;
+  width: 100%;
+  background: var(--canvas);
+}
+@media (min-width: 40rem) {
+  .play-stage {
+    aspect-ratio: 16 / 9;
+  }
+}
+.play-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.play-stage[data-playing='true'] canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+.play-stage[data-hide-cursor='true'] canvas {
+  cursor: none;
+}
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  background: color-mix(in srgb, var(--canvas) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    opacity 0.45s var(--ease-out-expo),
+    visibility 0.45s;
+}
+.play-overlay[data-open='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.play-overlay > div {
+  max-width: 26rem;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.play-overlay[data-open='false'] > div {
+  transform: translateY(0.75rem) scale(0.97);
+}
+.play-title {
+  font-size: clamp(1.85rem, 3.6vw, 3rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+}
+.play-blurb {
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.play-result {
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--accent-strong);
+}
+.play-start {
+  margin-top: 1.5rem;
+  border-radius: 9999px;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transition: background-color 0.4s var(--ease-out-expo);
+}
+.play-start:hover {
+  background: var(--accent-hi);
+}
+.play-note {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+/* The Play section is always a dark "arcade" band, whatever the site theme.
+   It re-declares the dark palette locally, so everything inside follows. */
+#play {
+  color-scheme: dark;
+  --canvas: #120d06;
+  --canvas-alt: #120d06;
+  --surface: #1a140a;
+  --surface-2: #231a0c;
+  --line: #ffffff17;
+  --line-strong: #ffffff2e;
+  --line-faint: #ffffff0d;
+  --ink: #f3f5f7;
+  --ink-muted: #a4adb8;
+  --ink-faint: #7d8693;
+  --accent: #ffbe59;
+  --accent-hi: #ffcf82;
+  --accent-ink: #1f1500;
+  --accent-soft: #ffbe5924;
+  --accent-strong: #ffbe59;
+  --accent-line: #ffbe5959;
+  --accent-2: #6b93ff;
+  --accent-3: #ffb020;
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+  background:
+    radial-gradient(60rem 30rem at 85% 0%, #ffbe591f, transparent 70%),
+    radial-gradient(50rem 28rem at 5% 100%, #4d7cff1f, transparent 70%),
+    #120d06;
+}
+#play .play-stage {
+  background: #0b0804;
+}
+
+/* Play: score readout + full-screen button sit together on the right. */
+.play-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+.play-full {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9999px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.84375rem;
+  color: var(--ink);
+  transition:
+    background-color 0.4s var(--ease-out-expo),
+    border-color 0.4s var(--ease-out-expo);
+}
+.play-full:hover {
+  background: var(--surface-2);
+  border-color: var(--ink-faint);
+}
+.play-full:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.play-full-out,
+.play-full[aria-pressed='true'] .play-full-in {
+  display: none;
+}
+.play-full[aria-pressed='true'] .play-full-out {
+  display: inline;
+}
+
+/* Full screen (native) and the expanded fallback share one layout. */
+.play-shell:fullscreen,
+.play-shell.is-max {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.play-shell.is-max {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  height: 100dvh;
+}
+.play-shell:fullscreen .play-stage,
+.play-shell.is-max .play-stage {
+  flex: 1;
+  aspect-ratio: auto;
+  max-height: none;
+  min-height: 0;
+}
+.play-shell::backdrop {
+  background: #0b0804;
+}
+
+/* The header gained a seventh link ("Play"): keep it on one line. */
+#site-header a,
+#site-header nav {
+  white-space: nowrap;
+}
+@media (min-width: 64rem) and (max-width: 85rem) {
+  /* Drop the "/ Frontend / UI Developer" subtitle while space is tight. */
+  #site-header a[aria-label*='back to top'] > span > span {
+    display: none;
+  }
+  #site-header nav a {
+    padding-inline: 0.65rem;
+  }
+}
+/* Mobile menu: seven links must still fit on short phones. */
+#menu-panel {
+  align-content: safe center;
+  overflow-y: auto;
+  padding-block: 5rem 1.5rem;
+}
+@media (max-height: 46rem) {
+  #menu-panel ul a {
+    padding-block: 0.6rem;
+    font-size: 1.5rem;
+  }
+  #menu-panel nav > div {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Play: sound toggle shows waves when on, a cross when off. */
+.play-sound-off,
+.play-sound[aria-pressed='false'] .play-sound-on {
+  display: none;
+}
+.play-sound[aria-pressed='false'] .play-sound-off {
+  display: inline;
+}
+.play-sound[aria-pressed='false'] {
+  color: var(--ink-faint);
+}
+
+/* =====================================================================
+   Accent colour: the amber of the hero portrait's backdrop (#ffbe59),
+   replacing the original orange in both themes.
+   ===================================================================== */
+:root {
+  --accent: #ffbe59;
+  --accent-hi: #ffcf82;
+  --accent-ink: #1f1500;
+  --accent-soft: #ffbe5924;
+  --accent-strong: #ffbe59;
+  --accent-line: #ffbe5959;
+  --accent-text: #ffbe59;
+}
+[data-theme='light'] {
+  --accent: #ffbe59;
+  --accent-hi: #f7ab38;
+  --accent-ink: #1f1500;
+  --accent-soft: #ffbe5938;
+  --accent-strong: #96590a;
+  --accent-line: #c2811c80;
+  /* Amber is too pale to read as text on the light canvas, so accent-
+     coloured text uses a deeper shade of the same hue there. */
+  --accent-text: #96590a;
+}
+#play {
+  --accent-text: #ffbe59;
+}
+.text-accent,
+.hover\:text-accent:hover,
+.group-hover\/card\:text-accent:is(:where(.group\/card):hover *),
+.group-hover\/row\:text-accent:is(:where(.group\/row):hover *),
+.data-\[copied\=true\]\:text-accent[data-copied='true'] {
+  color: var(--accent-text);
+}
+
+/* Experience rows: the hover glow used to stop dead at the row's edges.
+   Let it bleed past the row a little and fade out on every side. */
+#experience .spot {
+  inset: -1.5rem -2rem;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5rem, #000 calc(100% - 5rem), transparent),
+    linear-gradient(to bottom, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5rem, #000 calc(100% - 5rem), transparent),
+    linear-gradient(to bottom, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent);
+  mask-composite: intersect;
+  background: radial-gradient(
+    24rem 24rem at calc(var(--spot-x, 50%) + 2rem) calc(var(--spot-y, 50%) + 1.5rem),
+    var(--accent-soft),
+    transparent 68%
+  );
+}
+
+/* =====================================================================
+   Page background: warm cream (light) and warm near-black (dark), tinted
+   toward the logo's amber instead of the original neutral grey.
+   ===================================================================== */
+:root {
+  --canvas: #0b0804;
+  --canvas-alt: #120d06;
+  --surface: #1a140a;
+  --surface-2: #231a0c;
+  --surface-3: #2d2210;
+  --line: #ffe2ad1f;
+  --line-strong: #ffe2ad3d;
+  --line-faint: #ffe2ad12;
+  --ink: #fbf5ea;
+  --ink-muted: #b9ad98;
+  --ink-faint: #94886f;
+  --hero-wash: #ffbe5924;
+}
+[data-theme='light'] {
+  --canvas: #fff3d9;
+  --canvas-alt: #ffe9bd;
+  --surface: #fffaf0;
+  --surface-2: #ffefcc;
+  --surface-3: #ffe4ad;
+  --line: #4a330024;
+  --line-strong: #4a33004d;
+  --line-faint: #4a330014;
+  --ink: #1a1204;
+  --ink-muted: #5c4f38;
+  --ink-faint: #6e5f43;
+  --hero-wash: #ffbe5966;
+}
+#play {
+  --line: #ffe2ad1f;
+  --line-strong: #ffe2ad3d;
+  --line-faint: #ffe2ad12;
+  --ink: #fbf5ea;
+  --ink-muted: #b9ad98;
+  --ink-faint: #94886f;
+}
+
+
+/* =====================================================================
+   Custom cursor. The site's dot + ring replace the system arrow, and a
+   dashed ring with an orbiting bead turns around them.
+   Only on mouse devices, and only once the cursor script is running.
+   ===================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  body.cursor-ready,
+  body.cursor-ready * {
+    cursor: none !important;
+  }
+  /* Typing still gets a text caret. */
+  body.cursor-ready input,
+  body.cursor-ready textarea,
+  body.cursor-ready select {
+    cursor: auto !important;
+  }
+  /* In full screen the custom cursor can't be drawn, so bring the real one back. */
+  body.cursor-ready .play-shell:fullscreen,
+  body.cursor-ready .play-shell:fullscreen * {
+    cursor: auto !important;
+  }
+  body.cursor-ready .play-shell:fullscreen .play-stage[data-playing='true'] canvas {
+    cursor: crosshair !important;
+  }
+  body.cursor-ready .play-shell:fullscreen .play-stage[data-hide-cursor='true'] canvas {
+    cursor: none !important;
+  }
+}
+
+/* The pointer itself: an amber bead with a dark rim, readable on any section. */
+#cursor-dot {
+  width: 10px;
+  height: 10px;
+  margin: -2px 0 0 -2px;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 0 14px 2px var(--accent-line);
+  transition:
+    opacity 0.3s ease,
+    scale 0.3s var(--ease-spring);
+}
+#cursor-ring {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 22px var(--accent-soft);
+  transition:
+    opacity 0.3s ease,
+    width 0.35s var(--ease-spring),
+    height 0.35s var(--ease-spring),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    scale 0.3s var(--ease-spring);
+}
+/* The outer dashed ring, with a bead that orbits the cursor. */
+#cursor-ring::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  border: 1px dashed var(--accent-text);
+  border-radius: 9999px;
+  opacity: 0.7;
+  background: radial-gradient(circle 3px at 50% 3.5px, var(--accent-text) 96%, transparent) no-repeat;
+  animation: fx-spin 7s linear infinite;
+}
+body.cursor-hot #cursor-ring::before {
+  animation-duration: 2.4s;
+  opacity: 1;
+}
+/* Pressing the mouse squeezes everything in. */
+body.fx-cursor-down #cursor-ring {
+  scale: 0.78;
+}
+body.fx-cursor-down #cursor-dot {
+  scale: 1.5;
+}
+
+/* =====================================================================
+   Mascot cursor (built by /spiderman-cursor.js). It takes over from the
+   dot + ring; its own styles are injected by the component.
+   ===================================================================== */
+.smc-on #cursor-dot,
+.smc-on #cursor-ring {
+  display: none !important;
+}
