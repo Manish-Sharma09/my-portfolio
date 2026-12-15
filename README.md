@@ -1,6 +1,8 @@
 # my-portfolio
 
-Portfolio site of Manish Sharma, Frontend & UI Developer, live at [manishsharma.online](https://manishsharma.online).
+Personal portfolio of Manish Sharma, Frontend / UI Developer — a fast static site with glass UI, GSAP scroll motion and light/dark themes, deployed on Cloudflare Pages. Live at [manishsharma.online](https://manishsharma.online).
+
+**Topics:** `portfolio` · `personal-website` · `frontend-developer` · `ui-developer` · `astro` · `tailwindcss` · `gsap` · `scrolltrigger` · `glassmorphism` · `dark-mode` · `responsive-design` · `static-site` · `cloudflare-pages`
 
 The `public/` folder is the complete, ready-to-serve site (HTML, CSS, JavaScript, fonts and images). There is no build step.
 
