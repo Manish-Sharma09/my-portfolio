@@ -25,17 +25,21 @@ function heroDepth() {
   let x = 0;
   let y = 0;
   let frame = 0;
+  let lastScrolled = -1;
 
   const render = () => {
     x += (targetX - x) * 0.08;
     y += (targetY - y) * 0.08;
-    const scrolled = window.scrollY;
+    // With smooth scrolling on, follow the eased position, not the raw one.
+    const scrolled = window.smoothScrollTop ? window.smoothScrollTop() : window.scrollY;
+    const moving = Math.abs(scrolled - lastScrolled) > 0.05;
+    lastScrolled = scrolled;
     layers.forEach(({ el, depth, drift }) => {
       const dx = x * depth;
       const dy = y * depth * 0.6 + scrolled * drift;
       el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
     });
-    const settled = Math.abs(targetX - x) < 0.001 && Math.abs(targetY - y) < 0.001;
+    const settled = !moving && Math.abs(targetX - x) < 0.001 && Math.abs(targetY - y) < 0.001;
     frame = settled ? 0 : requestAnimationFrame(render);
   };
   const wake = () => {
@@ -257,8 +261,39 @@ function spiderManCursor() {
   window.spiderManCursor = new SpiderManCursor();
 }
 
+// Header button that shows the whole site in full screen, and leaves it again.
+// The button stays hidden where the browser cannot do it (iPhone Safari).
+function fullscreenToggle() {
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const enabled = document.fullscreenEnabled ?? document.webkitFullscreenEnabled;
+  const buttons = document.querySelectorAll('[data-fullscreen-toggle]');
+  if (!buttons.length || !request || !exit || enabled === false) return;
+
+  const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const sync = () => {
+    const on = Boolean(current());
+    buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', on ? 'Exit full screen' : 'View site in full screen');
+      button.title = on ? 'Exit full screen' : 'Full screen';
+    });
+  };
+  buttons.forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const done = current() ? exit.call(document) : request.call(root);
+      if (done && done.catch) done.catch(() => {});
+    });
+  });
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  sync();
+}
+
 function init() {
-  [heroDepth, timeline, tickerVelocity, previewTilt, filterShuffle, themeReveal, cursorLabel, spiderManCursor].forEach((effect) => {
+  [heroDepth, timeline, tickerVelocity, previewTilt, filterShuffle, themeReveal, cursorLabel, spiderManCursor, fullscreenToggle].forEach((effect) => {
     try {
       effect();
     } catch (error) {

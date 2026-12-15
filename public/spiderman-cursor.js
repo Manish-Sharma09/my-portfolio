@@ -75,7 +75,7 @@ export class SpiderManCursor {
     idleDelay: [3, 5], // seconds of stillness before an idle animation
     zIndex: 95,
     interactive: 'a,button,[role="button"],summary,label,select,.card-base,[data-spot]',
-    dimOver: '.play-stage', // Spider-Man fades back over these so he doesn't cover them
+    dimOver: '', // selector for areas Spider-Man should fade back over (none right now)
     assets: { character: '/cursor/spider-man.svg', web: '/cursor/spider-web.svg' },
     // Where the web-shooting hand is in the character artwork (fractions of its
     // width/height), the artwork's height/width ratio, and the body's centre.

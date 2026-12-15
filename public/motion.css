@@ -409,268 +409,7 @@ body.fx-cursor-open #cursor-ring::after {
   transform: translateY(108%) rotate(3deg) !important;
 }
 
-/* =====================================================================
-   Play section. Pairs with /play.js.
-   ===================================================================== */
-.play-shell {
-  overflow: hidden;
-}
-.play-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--line);
-}
-.play-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.play-tab {
-  border: 1px solid var(--line);
-  border-radius: 9999px;
-  padding: 0.5rem 1rem;
-  font-size: 0.84375rem;
-  color: var(--ink-muted);
-  transition:
-    color 0.4s var(--ease-out-expo),
-    background-color 0.4s var(--ease-out-expo),
-    border-color 0.4s var(--ease-out-expo);
-}
-.play-tab:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-.play-tab[data-active='true'] {
-  border-color: transparent;
-  background: var(--ink);
-  color: var(--canvas);
-}
-.play-tab:focus-visible,
-.play-start:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.play-hud {
-  display: flex;
-  gap: 1.75rem;
-}
-.play-hud dt {
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-.play-hud dd {
-  margin-top: 0.15rem;
-  min-width: 3ch;
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.play-stage {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 34rem;
-  width: 100%;
-  background: var(--canvas);
-}
-@media (min-width: 40rem) {
-  .play-stage {
-    aspect-ratio: 16 / 9;
-  }
-}
-.play-stage canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.play-stage[data-playing='true'] canvas {
-  touch-action: none;
-  cursor: crosshair;
-}
-.play-stage[data-hide-cursor='true'] canvas {
-  cursor: none;
-}
-
-.play-overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  text-align: center;
-  background: color-mix(in srgb, var(--canvas) 72%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  transition:
-    opacity 0.45s var(--ease-out-expo),
-    visibility 0.45s;
-}
-.play-overlay[data-open='false'] {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.play-overlay > div {
-  max-width: 26rem;
-  transition: transform 0.6s var(--ease-out-expo);
-}
-.play-overlay[data-open='false'] > div {
-  transform: translateY(0.75rem) scale(0.97);
-}
-.play-title {
-  font-size: clamp(1.85rem, 3.6vw, 3rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.032em;
-  color: var(--ink);
-}
-.play-blurb {
-  margin-top: 0.85rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--ink-muted);
-}
-.play-result {
-  margin-top: 0.85rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--accent-strong);
-}
-.play-start {
-  margin-top: 1.5rem;
-  border-radius: 9999px;
-  padding: 0.875rem 1.5rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  background: var(--accent);
-  color: var(--accent-ink);
-  transition: background-color 0.4s var(--ease-out-expo);
-}
-.play-start:hover {
-  background: var(--accent-hi);
-}
-.play-note {
-  padding: 0.85rem 1.25rem;
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  color: var(--ink-faint);
-}
-
-/* The Play section is always a dark "arcade" band, whatever the site theme.
-   It re-declares the dark palette locally, so everything inside follows. */
-#play {
-  color-scheme: dark;
-  --canvas: #120d06;
-  --canvas-alt: #120d06;
-  --surface: #1a140a;
-  --surface-2: #231a0c;
-  --line: #ffffff17;
-  --line-strong: #ffffff2e;
-  --line-faint: #ffffff0d;
-  --ink: #f3f5f7;
-  --ink-muted: #a4adb8;
-  --ink-faint: #7d8693;
-  --accent: #ffbe59;
-  --accent-hi: #ffcf82;
-  --accent-ink: #1f1500;
-  --accent-soft: #ffbe5924;
-  --accent-strong: #ffbe59;
-  --accent-line: #ffbe5959;
-  --accent-2: #6b93ff;
-  --accent-3: #ffb020;
-  color: var(--ink);
-  border-block: 1px solid var(--line);
-  background:
-    radial-gradient(60rem 30rem at 85% 0%, #ffbe591f, transparent 70%),
-    radial-gradient(50rem 28rem at 5% 100%, #4d7cff1f, transparent 70%),
-    #120d06;
-}
-#play .play-stage {
-  background: #0b0804;
-}
-
-/* Play: score readout + full-screen button sit together on the right. */
-.play-side {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.75rem;
-}
-.play-full {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 9999px;
-  padding: 0.5rem 0.95rem;
-  font-size: 0.84375rem;
-  color: var(--ink);
-  transition:
-    background-color 0.4s var(--ease-out-expo),
-    border-color 0.4s var(--ease-out-expo);
-}
-.play-full:hover {
-  background: var(--surface-2);
-  border-color: var(--ink-faint);
-}
-.play-full:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.play-full-out,
-.play-full[aria-pressed='true'] .play-full-in {
-  display: none;
-}
-.play-full[aria-pressed='true'] .play-full-out {
-  display: inline;
-}
-
-/* Full screen (native) and the expanded fallback share one layout. */
-.play-shell:fullscreen,
-.play-shell.is-max {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-  background: var(--surface);
-  opacity: 1;
-  filter: none;
-  transform: none;
-}
-.play-shell.is-max {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  height: 100dvh;
-}
-.play-shell:fullscreen .play-stage,
-.play-shell.is-max .play-stage {
-  flex: 1;
-  aspect-ratio: auto;
-  max-height: none;
-  min-height: 0;
-}
-.play-shell::backdrop {
-  background: #0b0804;
-}
-
-/* The header gained a seventh link ("Play"): keep it on one line. */
+/* Keep the header links on one line. */
 #site-header a,
 #site-header nav {
   white-space: nowrap;
@@ -684,7 +423,7 @@ body.fx-cursor-open #cursor-ring::after {
     padding-inline: 0.65rem;
   }
 }
-/* Mobile menu: seven links must still fit on short phones. */
+/* Mobile menu: every link must still fit on short phones. */
 #menu-panel {
   align-content: safe center;
   overflow-y: auto;
@@ -698,18 +437,6 @@ body.fx-cursor-open #cursor-ring::after {
   #menu-panel nav > div {
     margin-top: 1.5rem;
   }
-}
-
-/* Play: sound toggle shows waves when on, a cross when off. */
-.play-sound-off,
-.play-sound[aria-pressed='false'] .play-sound-on {
-  display: none;
-}
-.play-sound[aria-pressed='false'] .play-sound-off {
-  display: inline;
-}
-.play-sound[aria-pressed='false'] {
-  color: var(--ink-faint);
 }
 
 /* =====================================================================
@@ -735,9 +462,6 @@ body.fx-cursor-open #cursor-ring::after {
   /* Amber is too pale to read as text on the light canvas, so accent-
      coloured text uses a deeper shade of the same hue there. */
   --accent-text: #96590a;
-}
-#play {
-  --accent-text: #ffbe59;
 }
 .text-accent,
 .hover\:text-accent:hover,
@@ -796,14 +520,6 @@ body.fx-cursor-open #cursor-ring::after {
   --ink-faint: #6e5f43;
   --hero-wash: #ffbe5966;
 }
-#play {
-  --line: #ffe2ad1f;
-  --line-strong: #ffe2ad3d;
-  --line-faint: #ffe2ad12;
-  --ink: #fbf5ea;
-  --ink-muted: #b9ad98;
-  --ink-faint: #94886f;
-}
 
 
 /* =====================================================================
@@ -821,17 +537,6 @@ body.fx-cursor-open #cursor-ring::after {
   body.cursor-ready textarea,
   body.cursor-ready select {
     cursor: auto !important;
-  }
-  /* In full screen the custom cursor can't be drawn, so bring the real one back. */
-  body.cursor-ready .play-shell:fullscreen,
-  body.cursor-ready .play-shell:fullscreen * {
-    cursor: auto !important;
-  }
-  body.cursor-ready .play-shell:fullscreen .play-stage[data-playing='true'] canvas {
-    cursor: crosshair !important;
-  }
-  body.cursor-ready .play-shell:fullscreen .play-stage[data-hide-cursor='true'] canvas {
-    cursor: none !important;
   }
 }
 
@@ -889,4 +594,489 @@ body.fx-cursor-down #cursor-dot {
 .smc-on #cursor-dot,
 .smc-on #cursor-ring {
   display: none !important;
+}
+
+/* =====================================================================
+   Glass. The header pill and every card are a pane of frosted glass in
+   the manner of the macOS menu bar panels: whatever sits behind is
+   blurred and saturated, the fill is a thin tint, and a bright rim with
+   a soft inner glow gives the pane its thickness.
+   ===================================================================== */
+:root {
+  --glass-fill: color-mix(in oklab, var(--surface) 46%, transparent);
+  --glass-fill-hover: color-mix(in oklab, var(--surface-2) 58%, transparent);
+  --glass-sheen: linear-gradient(135deg, #ffffff1f 0%, #ffffff08 38%, #ffffff00 62%, #ffffff0f 100%);
+  --glass-rim: #ffffff29;
+  --glass-rim-hover: #ffffff4d;
+  --glass-edge:
+    inset 0 1px 0 0 #ffffff47,
+    inset 0 -1px 0 0 #ffffff14,
+    inset 0 0 22px -4px #ffffff1f;
+  --glass-drop: 0 1px 2px #00000059, 0 22px 50px -22px #000000b3;
+  --glass-drop-hover: 0 1px 2px #00000066, 0 38px 76px -30px #000000d9;
+  --glass-blur: blur(22px) saturate(180%) brightness(1.06);
+  --ambient-a: #ffbe5938;
+  --ambient-b: #4d7cff2e;
+  --ambient-c: #ff7a4524;
+}
+[data-theme='light'] {
+  --glass-fill: color-mix(in oklab, var(--surface) 42%, transparent);
+  --glass-fill-hover: color-mix(in oklab, #ffffff 58%, transparent);
+  --glass-sheen: linear-gradient(135deg, #ffffff8c 0%, #ffffff24 38%, #ffffff00 62%, #ffffff40 100%);
+  --glass-rim: #ffffffc7;
+  --glass-rim-hover: #ffffff;
+  --glass-edge:
+    inset 0 1px 0 0 #ffffffe6,
+    inset 0 -1px 0 0 #ffffff80,
+    inset 0 0 22px -4px #ffffffa6;
+  --glass-drop: 0 1px 2px #5c3d0014, 0 20px 44px -24px #5c3d0052;
+  --glass-drop-hover: 0 1px 2px #5c3d001f, 0 34px 66px -28px #5c3d0070;
+  --glass-blur: blur(22px) saturate(170%);
+  --ambient-a: #ffa63a85;
+  --ambient-b: #6b93ff57;
+  --ambient-c: #ff7a4552;
+}
+
+/* Soft colour that stays put while the page scrolls, so the glass always
+   has something to blur and the panes shift as they pass over it. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 30rem at 8% 22%, var(--ambient-a), transparent 70%),
+    radial-gradient(34rem 28rem at 94% 46%, var(--ambient-b), transparent 70%),
+    radial-gradient(36rem 26rem at 36% 96%, var(--ambient-c), transparent 70%);
+}
+
+.card-base,
+#site-header .shell > div {
+  border-color: var(--glass-rim);
+  background-color: var(--glass-fill);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--glass-drop);
+}
+a.card-base:hover,
+.card-base[class*='hover:-translate-y-1']:hover {
+  border-color: var(--glass-rim-hover);
+  background-color: var(--glass-fill-hover);
+  box-shadow: var(--glass-edge), var(--glass-drop-hover);
+}
+
+/* The header is one pane from the first pixel, not only once it sticks. */
+#site-header .shell > div {
+  --glass-blur: blur(26px) saturate(190%);
+}
+[data-theme='dark'] #site-header .shell > div,
+:root:not([data-theme='light']) #site-header .shell > div {
+  --glass-blur: blur(26px) saturate(190%) brightness(1.08);
+}
+
+/* Without backdrop blur, or when the visitor asks for less transparency,
+   the panes go back to solid surfaces so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card-base,
+  #site-header .shell > div {
+    background-color: color-mix(in oklab, var(--surface) 94%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card-base,
+  #site-header .shell > div {
+    background-color: var(--surface);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* =====================================================================
+   Experience: each company's logo sits on a small light plate beside its
+   name. The plate is the same size in every row and stays light in the
+   dark theme, because the logos are drawn for a light background. Each
+   logo gets its own width (--logo-w) so wide wordmarks and tall emblems
+   carry about the same visual weight; height always follows the artwork.
+   ===================================================================== */
+.xp-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem 1.125rem;
+}
+.xp-brand h3 {
+  flex: 1 1 9.5rem;
+  min-width: 0;
+  text-wrap: balance;
+}
+.xp-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 4rem;
+  border: 1px solid var(--glass-rim);
+  border-radius: 1rem;
+  background: #fffdf8;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px #5c3d0014,
+    0 10px 24px -14px #5c3d0052;
+  transition:
+    translate 0.55s var(--ease-out-expo),
+    box-shadow 0.55s var(--ease-out-expo),
+    border-color 0.45s var(--ease-out-expo);
+}
+.xp-logo img {
+  display: block;
+  width: var(--logo-w, 4.5rem);
+  height: auto;
+  max-width: none;
+}
+[data-theme='dark'] .xp-logo {
+  border-color: #ffffff38;
+  background: #f6f0e4;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 2px #00000066,
+    0 12px 28px -14px #000000cc;
+}
+.group\/card:hover .xp-logo {
+  translate: 0 -2px;
+  border-color: var(--accent-line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .group\/card:hover .xp-logo {
+    translate: none;
+  }
+}
+
+/* =====================================================================
+   Type: the small labels, tags, dates and addresses used to be set in the
+   monospace face (Geist Mono). They now use the same sans as the rest of
+   the site (Geist), so the page reads in one voice. Spacing and case are
+   unchanged; the letter-spacing is eased a little because the sans does
+   not need as much air as the monospace did.
+   ===================================================================== */
+:root {
+  --font-mono: var(--font-sans);
+  --default-mono-font-family: var(--font-sans);
+}
+.font-mono,
+.mono-label,
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum';
+}
+.mono-label {
+  letter-spacing: 0.14em;
+  font-size: 0.71875rem;
+}
+
+/* =====================================================================
+   Work: each project's screenshot is shown whole. The browser window
+   floats in the middle of its coloured tile and takes the height of the
+   screenshot, instead of being pinned to the bottom edge with the shot
+   cropped to fill it.
+   ===================================================================== */
+.shot-frame:has(.shot-img) {
+  top: 50%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: var(--shot-w, calc(100% - 2.25rem));
+  margin-inline: auto;
+  transform: translateY(-50%);
+  border-radius: 0.75rem;
+  border-color: #ffffff2e;
+  background: #0e1014d9;
+  box-shadow:
+    0 0 0 1px #0000004d,
+    0 28px 60px -22px #000000b8,
+    0 10px 22px -12px #00000080;
+}
+@media (min-width: 40rem) {
+  .shot-frame:has(.shot-img) {
+    width: var(--shot-w, calc(100% - 4rem));
+  }
+}
+.shot-frame:has(.shot-img) .shot-screen {
+  flex: none;
+  background: #fff;
+}
+.shot-frame .shot-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.7s var(--ease-out-expo);
+}
+/* The placeholder drawing is only for a shot that failed to load. */
+.shot-frame .shot-img ~ * {
+  display: none;
+}
+
+/* =====================================================================
+   Experience → Work: neither section has a band or rule between them, so
+   their two full paddings plus the last row's own padding stacked into
+   one very tall empty gap. Experience now ends flush, and Work's top
+   padding alone makes the break, the same size as one side of any other
+   section break.
+   ===================================================================== */
+#experience {
+  padding-bottom: 0;
+}
+#experience ol > li:last-child > .spot-host {
+  padding-bottom: 0;
+}
+
+/* =====================================================================
+   Achievements: hover motion for the four stat cells and the three
+   highlight cards. Only on devices that can hover, and only the colour
+   changes remain under reduced motion.
+   ===================================================================== */
+/* --- Stat cells: an amber bar draws across the top, the figure lifts
+       and grows from its left edge, and its + / % sign pops. --- */
+#achievements .grid > .spot-host::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--accent), var(--accent-line) 60%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+#achievements .grid > .spot-host > .relative {
+  transition: transform 0.6s var(--ease-out-expo);
+}
+#achievements .grid > .spot-host p:first-child {
+  transform-origin: left bottom;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+#achievements .grid > .spot-host p:first-child > .text-accent {
+  display: inline-block;
+  transform-origin: 50% 60%;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+#achievements .grid > .spot-host p:nth-child(2) {
+  transition: color 0.45s var(--ease-out-expo);
+}
+
+/* --- Highlight cards: a higher lift, a sheen that sweeps across the
+       glass, the number badge fills with amber and the title warms. --- */
+#achievements li.card-base::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, #ffffff59 50%, transparent);
+  transform: translateX(-140%) skewX(-12deg);
+  pointer-events: none;
+}
+[data-theme='dark'] #achievements li.card-base::after {
+  background: linear-gradient(100deg, transparent, #ffffff1f 50%, transparent);
+}
+#achievements li.card-base > .relative > div:first-child > span:first-child {
+  transition:
+    background-color 0.5s var(--ease-out-expo),
+    border-color 0.5s var(--ease-out-expo),
+    color 0.5s var(--ease-out-expo),
+    transform 0.7s var(--ease-out-expo);
+}
+#achievements li.card-base h3 {
+  transition: color 0.5s var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  #achievements .grid > .spot-host:hover::after {
+    transform: scaleX(1);
+  }
+  #achievements .grid > .spot-host:hover p:nth-child(2) {
+    color: var(--accent-text);
+  }
+  #achievements li.card-base:hover {
+    box-shadow: var(--glass-edge), var(--glass-drop-hover);
+  }
+  #achievements li.card-base:hover > .relative > div:first-child > span:first-child {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  #achievements li.card-base:hover h3 {
+    color: var(--accent-text);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #achievements .grid > .spot-host:hover > .relative {
+    transform: translateY(-4px);
+  }
+  #achievements .grid > .spot-host:hover p:first-child {
+    transform: scale(1.05);
+  }
+  #achievements .grid > .spot-host:hover p:first-child > .text-accent {
+    transform: rotate(10deg) scale(1.15);
+  }
+  #achievements li.card-base:hover {
+    translate: 0 -0.5rem;
+  }
+  #achievements li.card-base:hover::after {
+    transform: translateX(360%) skewX(-12deg);
+    transition: transform 1.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  #achievements li.card-base:hover > .relative > div:first-child > span:first-child {
+    transform: scale(1.1);
+  }
+}
+
+/* =====================================================================
+   Smooth hover on revealed elements. The scroll-reveal rule replaces an
+   element's whole transition list (opacity, transform, filter, with the
+   stagger delay), so on any card or stat cell that is itself revealed,
+   the hover lift, shadow, border and background jumped instead of
+   easing. Once such an element has arrived, give those properties their
+   own transitions back, with no delay; the reveal keeps its stagger.
+   ===================================================================== */
+.card-base[data-reveal],
+#achievements .grid > .spot-host[data-reveal] {
+  transition:
+    translate 0.7s var(--ease-out-expo),
+    box-shadow 0.7s var(--ease-out-expo),
+    border-color 0.5s var(--ease-out-expo),
+    background-color 0.5s var(--ease-out-expo),
+    opacity 0.9s var(--ease-out-expo),
+    transform 1s var(--ease-out-expo),
+    filter 0.9s var(--ease-out-expo);
+  transition-delay: 0s, 0s, 0s, 0s, var(--reveal-d, 0s), var(--reveal-d, 0s), var(--reveal-d, 0s);
+}
+/* After the entrance has finished, stop promoting every card to its own
+   layer; the hover only needs it for the moment it runs. */
+.card-base[data-reveal].is-in,
+#achievements .grid > .spot-host[data-reveal].is-in {
+  will-change: auto;
+}
+
+/* =====================================================================
+   Header: full-screen button. Hidden until the script confirms the
+   browser can do it; the icon swaps between "expand" and "shrink".
+   ===================================================================== */
+[data-fullscreen-toggle]:not([hidden]) {
+  display: grid;
+}
+[data-fullscreen-toggle] .fs-exit,
+[data-fullscreen-toggle][aria-pressed='true'] .fs-enter {
+  display: none;
+}
+[data-fullscreen-toggle][aria-pressed='true'] .fs-exit {
+  display: inline;
+}
+[data-fullscreen-toggle][aria-pressed='true'] {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+[data-fullscreen-toggle]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* =====================================================================
+   Work: vertical cards. Each project is one upright card (screenshot on
+   top, details below) in a two-column grid, instead of a wide row with
+   the picture beside the text. Every card is the same size: the rows
+   share one height and the tags/address strip is pinned to the bottom
+   edge, so it lines up across cards however long the description is.
+   ===================================================================== */
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 48rem) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+.work-grid > [data-project]:not([hidden]) {
+  display: flex;
+  min-width: 0;
+}
+.work-grid > [data-project] > .card-base {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.25rem;
+}
+@media (min-width: 48rem) {
+  .work-grid > [data-project] > .card-base {
+    padding: 1.5rem;
+  }
+}
+/* Picture first, details second, on every card. */
+.work-grid .card-base > .grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.5rem;
+}
+.work-grid .card-base > .grid > * {
+  order: 0;
+}
+.work-grid .card-base > .grid > .grain {
+  aspect-ratio: 16 / 10;
+  flex: none;
+}
+.work-grid .card-base > .grid > :last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 0.25rem 0.25rem;
+}
+.work-grid h3 {
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.125rem);
+  line-height: 1.1;
+}
+/* Tags and address sit on the bottom edge of every card. */
+.work-grid .card-base > .grid > :last-child > :last-child {
+  margin-top: auto;
+}
+.work-grid .card-base > .grid > :last-child > ul {
+  margin-bottom: 1.75rem;
+}
+
+/* =====================================================================
+   Scroll motion. Pairs with /scroll-fx.js (GSAP ScrollTrigger and
+   ScrollSmoother). These rules only apply once that script is running.
+   ===================================================================== */
+/* The smoother eases the page itself, so native smooth-scroll must be off
+   or the two would ease on top of each other. */
+html.smooth-on {
+  scroll-behavior: auto;
+}
+/* The About card is pinned by script; sticky cannot work in a moved page. */
+.smooth-on #about .card-base.is-pinned {
+  position: relative;
+  top: auto;
+}
+/* Scrubbed pieces are positioned every frame: keep CSS easing off their
+   transform, and leave it only on what hover still changes. */
+.gsap-on #site-header a svg {
+  transition-property: rotate;
+}
+.gsap-on .work-grid .shot-frame {
+  transition-property: translate, box-shadow;
+}
+.gsap-on .work-grid .grain > :first-child {
+  inset: -8% 0;
+  transition-property: scale;
 }
