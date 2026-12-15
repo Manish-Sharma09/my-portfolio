@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 
-# Astro build artefacts carry hashed filenames and have no standalone value.
-Disallow: /_astro/
-
 Sitemap: https://manishsharma.online/sitemap-index.xml
