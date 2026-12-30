@@ -1,4 +1,6 @@
 import { SpiderManCursor } from '/spiderman-cursor.js?v=1';
+import { PullCord } from '/pull-cord.js?v=1';
+import { SiteLaunch } from '/site-launch.js?v=1';
 // Extra motion layer. Pairs with /motion.css and runs after the main site
 // script. Each effect is independent and quietly does nothing when its
 // elements are missing, the visitor prefers reduced motion, or the browser
@@ -206,7 +208,8 @@ function filterShuffle() {
   });
 }
 
-// Theme switch: the new theme opens in a circle from the toggle.
+// Theme switch: light spreads in a circle from the pull cord (or the toggle, if
+// there is no cord), and going dark draws it back in.
 function themeReveal() {
   if (typeof document.startViewTransition !== 'function') return;
   let passThrough = false;
@@ -221,11 +224,14 @@ function themeReveal() {
       event.preventDefault();
 
       const rect = toggle.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
+      const lamp = window.pullCord?.origin();
+      const x = lamp?.x ?? rect.left + rect.width / 2;
+      const y = lamp?.y ?? rect.top + rect.height / 2;
+      const lightsOff = root.dataset.theme !== 'dark';
       const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
       root.classList.add('fx-theme');
+      root.classList.toggle('fx-theme-off', lightsOff);
       const transition = document.startViewTransition(() => {
         passThrough = true;
         toggle.click();
@@ -233,13 +239,19 @@ function themeReveal() {
       });
       transition.ready
         .then(() => {
+          const clipPath = [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`];
           root.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 700, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+            { clipPath: lightsOff ? clipPath.reverse() : clipPath },
+            {
+              duration: 700,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+              fill: 'both',
+              pseudoElement: lightsOff ? '::view-transition-old(root)' : '::view-transition-new(root)',
+            },
           );
         })
         .catch(() => {});
-      transition.finished.finally(() => root.classList.remove('fx-theme'));
+      transition.finished.finally(() => root.classList.remove('fx-theme', 'fx-theme-off'));
     },
     true,
   );
@@ -259,6 +271,18 @@ function cursorLabel() {
 // lives in /spiderman-cursor.js; every option it takes can be set here.
 function spiderManCursor() {
   window.spiderManCursor = new SpiderManCursor();
+}
+
+// Lamp chain under the header's theme button; pull or tap it to switch theme.
+// Options are listed at the top of /pull-cord.js.
+function pullCord() {
+  const cord = new PullCord();
+  if (cord.layer) window.pullCord = cord;
+}
+
+// 3D send-off between a project card and its live site.
+function siteLaunch() {
+  new SiteLaunch();
 }
 
 // Header button that shows the whole site in full screen, and leaves it again.
@@ -293,7 +317,7 @@ function fullscreenToggle() {
 }
 
 function init() {
-  [heroDepth, timeline, tickerVelocity, previewTilt, filterShuffle, themeReveal, cursorLabel, spiderManCursor, fullscreenToggle].forEach((effect) => {
+  [heroDepth, timeline, tickerVelocity, previewTilt, filterShuffle, themeReveal, cursorLabel, spiderManCursor, fullscreenToggle, pullCord, siteLaunch].forEach((effect) => {
     try {
       effect();
     } catch (error) {

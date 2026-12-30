@@ -1080,3 +1080,335 @@ html.smooth-on {
   inset: -8% 0;
   transition-property: scale;
 }
+
+/* =====================================================================
+   Pull cord. The lamp chain under the header's theme button, drawn and
+   simulated by /pull-cord.js.
+   ===================================================================== */
+.pull-cord {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.pull-cord[data-ready='true'] {
+  opacity: 1;
+}
+.pull-cord canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 280px;
+  filter: drop-shadow(7px 9px 5px rgb(40 24 0 / 0.26));
+}
+[data-theme='dark'] .pull-cord canvas {
+  filter: drop-shadow(7px 9px 6px rgb(0 0 0 / 0.55));
+}
+.pull-cord-grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 48px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+.pull-cord-grip[data-held='true'] {
+  cursor: grabbing;
+}
+/* Light thrown across the page at the moment the lamp switches. */
+.pull-cord-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 70vmax at var(--x, 80%) var(--y, 0),
+    #fff4d6 0%,
+    #ffcf7ab3 14%,
+    #ffbe5947 42%,
+    transparent 100%
+  );
+}
+/* The chain keeps swinging, live, above the theme reveal. */
+html.fx-theme .pull-cord {
+  view-transition-name: pull-cord;
+}
+html.fx-theme::view-transition-group(pull-cord) {
+  z-index: 5;
+  animation: none;
+}
+html.fx-theme::view-transition-old(pull-cord) {
+  display: none;
+}
+html.fx-theme::view-transition-new(pull-cord) {
+  animation: none;
+}
+/* Lights off: the bright page is on top and shrinks back into the lamp. */
+html.fx-theme.fx-theme-off::view-transition-old(root) {
+  z-index: 2;
+}
+@media print {
+  .pull-cord,
+  .pull-cord-glow {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   Site launch. The 3D send-off between a project card and its live site,
+   run by /site-launch.js. Sits just under the mascot cursor (95).
+   ===================================================================== */
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  overflow: hidden;
+  color: #fbf5ea;
+  cursor: pointer;
+  touch-action: none;
+}
+.launch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, #3a270c 0%, #1b1308 38%, #0d0904 78%);
+  animation: launch-in 0.4s ease-out both;
+}
+@keyframes launch-in {
+  from {
+    opacity: 0;
+  }
+}
+.launch-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 100% / 100%; /* the rings overflow evenly on small screens */
+  place-items: center;
+  padding-bottom: 12vh;
+  perspective: 1200px; /* EYE in site-launch.js */
+  perspective-origin: 50% 44%;
+}
+.launch-stage > * {
+  grid-area: 1 / 1;
+}
+.launch-window {
+  --w: min(35rem, 78vw, 88vh);
+  --h: calc(var(--w) * var(--ratio, 0.62) + 2.125rem); /* screenshot + title bar */
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.launch-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  backface-visibility: hidden;
+  background: var(--mesh, linear-gradient(150deg, #6b4513, #1a140a));
+}
+.launch-front {
+  display: flex;
+  flex-direction: column;
+  transform: translateZ(calc(var(--depth) / 2));
+}
+.launch-back {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+}
+.launch-back strong {
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: #fff;
+}
+.launch-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 2.125rem;
+  padding: 0 12px;
+  background: #1f170b;
+}
+.launch-bar b {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffbe59;
+}
+.launch-bar b:nth-child(2) {
+  opacity: 0.6;
+}
+.launch-bar b:nth-child(3) {
+  opacity: 0.3;
+}
+.launch-bar span {
+  overflow: hidden;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #ffffff1a;
+  font: 500 11px var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.launch-shot {
+  flex: 1;
+  min-height: 0;
+}
+.launch-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.launch-side {
+  position: absolute;
+  background: linear-gradient(#e0a042, #7a4f16);
+}
+.launch-left,
+.launch-right {
+  top: 3px;
+  bottom: 3px;
+  left: calc(50% - var(--depth) / 2);
+  width: var(--depth);
+}
+.launch-left {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2 - 1px));
+}
+.launch-right {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 1px));
+}
+.launch-top,
+.launch-bottom {
+  left: 3px;
+  right: 3px;
+  top: calc(50% - var(--depth) / 2);
+  height: var(--depth);
+}
+.launch-top {
+  background: #ffd592;
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 1px));
+}
+.launch-bottom {
+  background: #4d300b;
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 1px));
+}
+
+/* Tunnel: window outlines streaming past the camera. */
+.launch-ring {
+  width: min(62rem, 130vw);
+  height: min(40rem, 90vh);
+  border: 2px solid #ffbe59;
+  border-radius: 28px;
+  opacity: 0;
+  animation: launch-ring 1.75s linear calc(var(--i) * -0.25s) infinite;
+}
+@keyframes launch-ring {
+  0% {
+    opacity: 0;
+    transform: translateZ(-4200px) rotateZ(-14deg);
+  }
+  45% {
+    opacity: 0.38;
+  }
+  85% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(700px) rotateZ(6deg);
+  }
+}
+.launch[data-state='dive'] .launch-info {
+  opacity: 0;
+  animation: none;
+}
+.launch[data-state='blocked'] .launch-ring {
+  animation-play-state: paused;
+}
+
+.launch-info {
+  position: absolute;
+  inset: auto clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.75rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  transition: opacity 0.25s ease;
+  animation: launch-in 0.4s ease-out 0.12s both;
+}
+.launch-info p {
+  min-width: 0;
+  font-size: clamp(1.5rem, 4.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.launch-info small {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #c9bca4;
+}
+.launch-info output {
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.launch-info output::after {
+  content: '%';
+  margin-left: 0.08em;
+  font-size: 0.45em;
+  color: #c9bca4;
+}
+.launch-info a {
+  display: none;
+  flex: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 99px;
+  background: #ffbe59;
+  color: #1f1500;
+  font-weight: 500;
+}
+.launch[data-state='blocked'] .launch-info a {
+  display: block;
+}
+.launch[data-state='blocked'] .launch-info output {
+  display: none;
+}
+.launch-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #ffffff1f;
+}
+.launch-line i {
+  display: block;
+  height: 100%;
+  background: #ffbe59;
+  transform: scaleX(0);
+  transform-origin: left;
+}
